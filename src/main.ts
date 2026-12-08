@@ -52,6 +52,7 @@ async function doMap(file: rm.DIFFICULTY_NAME, chromaOnly: boolean = false) {
             rm.setAnimatorProperty(map, start + i * every, environment.id!, [
                 { id: 'FireflySpeed', type: 'Float', value: [[strength, 0], [1, 1, easing]] }
             ], duration);
+            materials.fireflies.set(map, { _Brightness: [[10 + strength * 3, 0], [10, 1, easing]] }, start + i * every, duration);
         }
     }
 
@@ -224,17 +225,42 @@ async function doMap(file: rm.DIFFICULTY_NAME, chromaOnly: boolean = false) {
     /// ---- { EVENTS } -----
 
     // Firefly pulses
-    fireflyPulses(165, 227, 1, 3) // Chorus 2
-    fireflyPulses(228, 228, 1, 3, 1.5)// Chorus 2 end
-    fireflyPulses(236, 243, 1, 2) // underscores Verse
-    fireflyPulses(252, 259, 1, 2) // underscores Verse
-    fireflyPulses(292, 292, 1, 4, 2) // Chorus 3 beginning
-    fireflyPulses(296, 296, 1, 4, 2) // Chorus 3 beginning
-    fireflyPulses(300, 356, 1, 4) // Chorus 3
-    fireflyPulses(420, 420, 1, 4, 2) // Chorus 4 beginning
-    fireflyPulses(424, 424, 1, 4, 2) // Chorus 4 beginning
-    fireflyPulses(428, 473, 1, 5) // Chorus 4
-    fireflyPulses(474, 474, 1, 5, 4) // Chorus 4 end
+    fireflyPulses(165, 227, 1, 5) // Chorus 2
+    fireflyPulses(228, 228, 1, 8, 1.5)// Chorus 2 end
+    fireflyPulses(236, 243, 1, 3) // underscores Verse
+    fireflyPulses(252, 259, 1, 3) // underscores Verse
+    fireflyPulses(292, 292, 1, 7, 2) // Chorus 3 beginning
+    fireflyPulses(296, 296, 1, 7, 2) // Chorus 3 beginning
+    fireflyPulses(300, 356, 1, 7) // Chorus 3
+    fireflyPulses(420, 420, 1, 9, 2) // Chorus 4 beginning
+    fireflyPulses(424, 424, 1, 9, 2) // Chorus 4 beginning
+    fireflyPulses(428, 473, 1, 9) // Chorus 4
+    fireflyPulses(474, 474, 1, 10, 4) // Chorus 4 end
+
+    // Assign all notes to a track
+    if(!chromaOnly) map.allNotes.forEach(note => {
+        note.track.add("allNotes")
+    })
+
+    // Apply custom note prefab to all notes
+    if(!chromaOnly) rm.assignObjectPrefab(map, {
+        colorNotes: {
+            track: "allNotes",
+            asset: prefabs.customnote.path,
+            debrisAsset: prefabs.customnotedebris.path,
+            anyDirectionAsset: prefabs.customnotedot.path
+        },
+        chainHeads: {
+            track: "allNotes",
+            asset: prefabs.customchain.path,
+            debrisAsset: prefabs.customchaindebris.path
+        },
+        chainLinks: {
+            track: "allNotes",
+            asset: prefabs.customchainlink.path,
+            debrisAsset: prefabs.customchainlinkdebris.path
+        }
+    })
 }
 
 await Promise.all([

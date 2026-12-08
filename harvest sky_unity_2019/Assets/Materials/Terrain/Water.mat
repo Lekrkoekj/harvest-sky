@@ -9,7 +9,7 @@ Material:
   m_PrefabAsset: {fileID: 0}
   m_Name: Water
   m_Shader: {fileID: 4800000, guid: 5e1a3febd6664cc45b360a7f5e384dc1, type: 3}
-  m_ShaderKeywords: 
+  m_ShaderKeywords: _QUESTDEBUG_ON
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
@@ -63,6 +63,10 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _QuestCube:
+        m_Texture: {fileID: 8900000, guid: 228eeeb9fab23554089d20d97506af7d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _SkyCube:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -93,10 +97,16 @@ Material:
     - _NearFadeEnd: 5
     - _NearFadeStart: 2
     - _NormalMapStrength: 0.5
+    - _NoteBoxFade: 0.2
+    - _NoteReflection: 0.2
     - _OcclusionStrength: 1
     - _Parallax: 0.02
     - _ProbeBlur: 2
     - _ProbeStrength: 1
+    - _QuestDebug: 1
+    - _QuestGlintPower: 200
+    - _QuestGlow: 0.5
+    - _QuestPreview: 0
     - _ReflectionBloom: 1
     - _ReflectionMax: 0.95
     - _ReflectionMin: 0.3
@@ -127,5 +137,14 @@ Material:
     - _GlintColor: {r: 0.7, g: 0.85, b: 1, a: 1}
     - _GlintDirection: {r: 0, g: 0.25, b: 1, a: 0}
     - _NormalMapScroll: {r: 0.02, g: 0.01, b: -0.015, a: 0.02}
+    - _NoteBoxMax: {r: 2, g: 10, b: 100, a: 0}
+    - _NoteBoxMin: {r: -2, g: -3, b: -2, a: 0}
+    - _QuestBoxCenter: {r: 0, g: 1, b: 31.90422, a: 0}
+    - _QuestBoxMax: {r: 71.6888, g: 50.8558, b: 50.8558, a: 0}
+    - _QuestBoxMin: {r: -71.6888, g: -2.195, b: -51.82802, a: 0}
+    - _QuestGlintColor: {r: 0.39999998, g: 0.7, b: 0.8, a: 1}
+    - _QuestGlintDir: {r: 0, g: 0.15, b: 1, a: 0}
+    - _QuestHorizon: {r: 0.049999982, g: 0.11999995, b: 0.13999996, a: 1}
+    - _QuestSky: {r: 0.01, g: 0.02, b: 0.04, a: 1}
     - _ReflectionTint: {r: 0.75, g: 0.85, b: 1, a: 1}
     - _RendererColor: {r: 1, g: 1, b: 1, a: 1}

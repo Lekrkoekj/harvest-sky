@@ -3,7 +3,7 @@ Shader "Vivify/Firefly"
     Properties
     {
         [HDR] _Color ("Color", Color) = (1, 1, 1, 1)
-        _Brightness ("Brightness", Range(0, 10)) = 2
+        _Brightness ("Brightness", Range(0, 20)) = 2
         _Glow ("Glow", Range(0, 1)) = 1
         _Core ("Core Size", Range(0.01, 1)) = 0.15
         _Falloff ("Halo Falloff", Range(1, 8)) = 3

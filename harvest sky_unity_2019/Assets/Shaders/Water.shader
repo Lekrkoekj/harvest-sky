@@ -26,6 +26,20 @@ Shader "Vivify/Water"
         _FarDistance ("Far Field Start", Float) = 150
         _ProbeStrength ("Reflection Probe Fallback", Range(0, 1)) = 1
         _ProbeBlur ("Probe Blur", Range(0, 6)) = 2
+
+        [Header(Note Lane Reflection)]
+        _NoteReflection ("Note Lane Reflection Opacity", Range(0, 1)) = 0.3
+        _NoteBoxMin ("Note Lane Min (World)", Vector) = (-1.3, 0, -2, 0)
+        _NoteBoxMax ("Note Lane Max (World)", Vector) = (1.3, 3, 100, 0)
+        _NoteBoxFade ("Note Lane Edge Softness", Float) = 0.2
+
+        [Header(Quest Water)]
+        _QuestHorizon ("Horizon Color", Color) = (0.05, 0.12, 0.14, 1)
+        _QuestSky ("Sky Color", Color) = (0.01, 0.02, 0.04, 1)
+        _QuestGlintColor ("Glint Color", Color) = (0.4, 0.7, 0.8, 1)
+        _QuestGlintDir ("Glint Direction", Vector) = (0, 0.15, 1, 0)
+        _QuestGlintPower ("Glint Sharpness", Range(8, 1000)) = 200
+        _QuestGlow ("Glint Glow", Range(0, 1)) = 0.5
     }
     SubShader
     {
@@ -42,6 +56,7 @@ Shader "Vivify/Water"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 3.5
+            #pragma exclude_renderers gles gles3 vulkan
             #pragma multi_compile_instancing
 
             #include "UnityCG.cginc"
@@ -88,6 +103,10 @@ Shader "Vivify/Water"
             float _ThicknessFade;
             float _EdgeFade;
             float _FarDistance;
+            float _NoteReflection;
+            float4 _NoteBoxMin;
+            float4 _NoteBoxMax;
+            float _NoteBoxFade;
             float _ProbeStrength;
             float _ProbeBlur;
 
@@ -280,6 +299,11 @@ Shader "Vivify/Water"
                     mask = saturate(min(edge.x, edge.y) / _EdgeFade);
                     mask *= Linear01Depth(rawDepth) < 0.999;
                     mask *= 1 - smoothstep(_Thickness * _ThicknessFade, _Thickness, hitDiff);
+
+                    float3 hitPos = lerp(i.worldPos * ray.k0, (i.worldPos + r * rayLength) * ray.k1, t) / lerp(ray.k0, ray.k1, t);
+                    float3 inside = min(hitPos - _NoteBoxMin.xyz, _NoteBoxMax.xyz - hitPos);
+                    float inLane = saturate(min(min(inside.x, inside.y), inside.z) / max(_NoteBoxFade, 1e-4));
+                    mask *= lerp(1, _NoteReflection, inLane);
                     float radius = min(length(uv - ray.uv0) * _Blur, _MaxBlur);
                     float hitDepth = LinearEyeDepth(rawDepth);
                     reflection = SampleBlurred(uv, lerp(ray.grab0, ray.grab1, t), hitDepth * 0.9 - 0.2, radius, noise * 6.2832);
@@ -318,6 +342,112 @@ Shader "Vivify/Water"
                 float glow = reflection.a * mask * amount;
 
                 return fixed4(col, glow);
+            }
+            ENDCG
+        }
+    }
+
+    SubShader
+    {
+        Tags { "RenderType"="Transparent" "Queue"="AlphaTest+50" }
+
+        Pass
+        {
+            ZWrite On
+            Cull Back
+
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_instancing
+
+            #include "UnityCG.cginc"
+            #include "../VivifyTemplate/Utilities/Shader Functions/Noise.cginc"
+
+            struct appdata
+            {
+                float4 vertex : POSITION;
+                float3 normal : NORMAL;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            struct v2f
+            {
+                float4 pos : SV_POSITION;
+                float3 worldPos : TEXCOORD0;
+                float3 normal : TEXCOORD1;
+                UNITY_VERTEX_OUTPUT_STEREO
+            };
+
+            float4 _Color;
+            float _Reflectivity;
+            float _FresnelBase;
+            float _FresnelPower;
+            float _WaveScale;
+            float _WaveSpeed;
+            float _WaveStrength;
+            float _WaveFade;
+            float4 _QuestHorizon;
+            float4 _QuestSky;
+            float4 _QuestGlintColor;
+            float4 _QuestGlintDir;
+            float _QuestGlintPower;
+            float _QuestGlow;
+
+            v2f vert (appdata v)
+            {
+                v2f o;
+                UNITY_SETUP_INSTANCE_ID(v);
+                UNITY_INITIALIZE_OUTPUT(v2f, o);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
+
+                o.pos = UnityObjectToClipPos(v.vertex);
+                o.worldPos = mul(unity_ObjectToWorld, v.vertex).xyz;
+                o.normal = UnityObjectToWorldNormal(v.normal);
+                return o;
+            }
+
+            float WaveHeight(float2 p)
+            {
+                float time = _Time.y * _WaveSpeed;
+                float h = simplex(float3(p * _WaveScale, time));
+                h += 0.5 * simplex(float3(p * _WaveScale * 2.3 + 17.1, time * 1.4));
+                return h;
+            }
+
+            float3 RippleNormal(float3 worldPos, float3 n, float strength)
+            {
+                float2 p = worldPos.xz;
+                float eps = 0.05;
+                float h = WaveHeight(p);
+                float dx = (WaveHeight(p + float2(eps, 0)) - h) / eps;
+                float dz = (WaveHeight(p + float2(0, eps)) - h) / eps;
+
+                float3 t = normalize(cross(n, float3(0, 0, 1)));
+                float3 b = cross(t, n);
+                return normalize(n - (t * dx + b * dz) * strength);
+            }
+
+            fixed4 frag (v2f i) : SV_Target
+            {
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+
+                float3 surfaceNormal = normalize(i.normal);
+                float footprint = length(fwidth(i.worldPos)) * _WaveScale;
+                float waveFade = saturate(1 - footprint * _WaveFade);
+                float3 n = RippleNormal(i.worldPos, surfaceNormal, _WaveStrength * waveFade * waveFade);
+                float3 viewDir = normalize(i.worldPos - _WorldSpaceCameraPos);
+                float3 r = reflect(viewDir, n);
+
+                float3 env = lerp(_QuestHorizon.rgb, _QuestSky.rgb, sqrt(saturate(r.y)));
+                float glint = pow(saturate(dot(r, normalize(_QuestGlintDir.xyz))), _QuestGlintPower);
+
+                float NdotV = saturate(dot(surfaceNormal, -viewDir));
+                float fresnel = _FresnelBase + (1 - _FresnelBase) * pow(1 - NdotV, _FresnelPower);
+                float amount = _Reflectivity * fresnel;
+
+                float3 col = lerp(_Color.rgb, env, amount) + _QuestGlintColor.rgb * glint * amount;
+                return fixed4(col, saturate(glint * amount) * _QuestGlow);
             }
             ENDCG
         }

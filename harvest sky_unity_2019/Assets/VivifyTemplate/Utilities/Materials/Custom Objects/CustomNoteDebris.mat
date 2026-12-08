@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: CustomNoteDebris
-  m_Shader: {fileID: 4800000, guid: 12d89931f8af55c4d9767e132bf7ff2b, type: 3}
+  m_Shader: {fileID: 4800000, guid: 38c6a3fafd2ea5946b9d65d167113155, type: 3}
   m_ShaderKeywords: DEBRIS
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 1
@@ -57,20 +57,34 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Floats:
     - _BumpScale: 1
+    - _ColorMix: 0.8
     - _Cutoff: 0.5
     - _Cutout: 0
-    - _CutoutEdgeWidth: 0.02
+    - _CutoutEdgeWidth: 0.0168
     - _Debris: 1
     - _DetailNormalMapScale: 1
+    - _DomeShadow: 1
     - _DstBlend: 0
+    - _FrontMaskEdge: 0.7
+    - _FrontSpecular: 0
     - _GlossMapScale: 1
     - _Glossiness: 0.5
     - _GlossyReflections: 1
+    - _Glow: 0
+    - _Intensity: 1
     - _Metallic: 0
     - _Mode: 0
     - _OcclusionStrength: 1
     - _Parallax: 0.02
+    - _Perturb: 0.05
+    - _PerturbFreq: 10
+    - _RingCount: 8
+    - _RingSpecular: 0.1
     - _SmoothnessTextureChannel: 0
+    - _SoftSpecular: 0.1
+    - _SolidColor: 0.35
+    - _SpectrumOffset: 0
+    - _SpectrumScale: 2
     - _SpecularHighlights: 1
     - _SrcBlend: 1
     - _UVSec: 0
@@ -79,3 +93,5 @@ Material:
     - _Color: {r: 1, g: 0.083632894, b: 0, a: 1}
     - _CutPlane: {r: 0, g: 0, b: 1, a: 0}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _FrontAxis: {r: 0, g: 0, b: -1, a: 0}
+    - _LightDir: {r: 0.5, g: 1, b: -0.5, a: 0}

@@ -4,7 +4,7 @@
   "_songSubName" : "",
   "_songAuthorName" : "Oklou, underscores",
   "_levelAuthorName" : "Lekrkoekj",
-  "_beatsPerMinute" : 134.6,
+  "_beatsPerMinute" : 134.55,
   "_songTimeOffset" : 0,
   "_shuffle" : 0,
   "_shufflePeriod" : 0.5,
@@ -35,8 +35,8 @@
             "_suggestions" : [
               "Chroma"
             ],
-            "_colorLeft" : {"r":0.058,"g":0.628,"b":0.399},
-            "_colorRight" : {"r":0.245,"g":0.575,"b":0.653},
+            "_colorLeft" : {"r":0.078,"g":0.678,"b":0.345},
+            "_colorRight" : {"r":0.286,"g":0.471,"b":0.745},
             "_envColorLeft" : {"r":0.733,"g":0,"b":1},
             "_envColorRight" : {"r":0,"g":0.82,"b":0.612},
             "_envColorWhite" : {"r":0.725,"g":0.725,"b":0.725},
