@@ -72,7 +72,9 @@ async function doMap(file: rm.DIFFICULTY_NAME, chromaOnly: boolean = false) {
         "LightRailingSegment",
         "BottomPairLasers",
         "LeftFarRail",
-        "RightFarRail"
+        "RightFarRail",
+        "Sun",
+        "Moon"
     ], "Contains");
     rm.environment(map, "Smoke", "Contains").scale = [10, 10, 10]
 
@@ -95,6 +97,7 @@ async function doMap(file: rm.DIFFICULTY_NAME, chromaOnly: boolean = false) {
 
     const environment = prefabs.environment.instantiate(map, 0);
     prefabs.skybox.instantiate(map, 0);
+    prefabs.stars.instantiate(map, 0);
     prefabs.laserl1.instantiate(map, 0);
     prefabs.laserl2.instantiate(map, 0);
     prefabs.laserl3.instantiate(map, 0);
@@ -204,6 +207,20 @@ async function doMap(file: rm.DIFFICULTY_NAME, chromaOnly: boolean = false) {
         if (event.type == 11 && targetsLight(event, 7)) materials.orer7.set(map, { _Brightness: getEventColor(event)[3] }, event.beat);
         if (event.type == 11 && targetsLight(event, 8)) materials.orer8.set(map, { _Brightness: getEventColor(event)[3] }, event.beat);
         if (event.type == 11 && targetsLight(event, 9)) materials.orer9.set(map, { _Brightness: getEventColor(event)[3] }, event.beat);
+
+        // Stars
+        if(event.type == 4) {
+            const brightness = getEventColor(event)[3] ?? 0;
+            materials.stars.set(map, {_Brightness: brightness * 3}, event.beat) // x3 because _Brightness at 3 is 100%
+        }
+
+        // Sunbeams
+        if(event.type == 2 || event.type == 3) {
+            let brightness = getEventColor(event)[3] ?? 1;
+            brightness *= 10;
+            const color = getEventColor(event);
+            event.chromaColor = [color[0], color[1], color[2], brightness];
+        }
     })
 
     // Map laser speed events to laser material speed value
@@ -221,6 +238,85 @@ async function doMap(file: rm.DIFFICULTY_NAME, chromaOnly: boolean = false) {
             materials.laserr3.set(map, { _Speed: speed }, event.beat);
         }
     })
+
+    // Sunbeams positioning
+    if(!chromaOnly) {
+        rm.environment(map, {
+            id: "TunnelRotatingLasersPair (4)",
+            lookupMethod: "EndsWith",
+            track: "sunbeams"
+        })
+        rm.environment(map, {
+            id: "TunnelRotatingLasersPair (5)",
+            lookupMethod: "EndsWith",
+            track: "sunbeams"
+        })
+
+        rm.environment(map, {
+            id: "TunnelRotatingLasersPair (6)",
+            lookupMethod: "EndsWith",
+            track: "sunbeams"
+        })
+
+        rm.environment(map, {
+            id: "TunnelRotatingLasersPair (7)",
+            lookupMethod: "EndsWith",
+            track: "sunbeams"
+        })
+
+        rm.environment(map, {
+            id: "TunnelRotatingLasersPair (8)",
+            lookupMethod: "EndsWith",
+            track: "sunbeams"
+        })
+
+        rm.environment(map, {
+            id: "TunnelRotatingLasersPair (9)",
+            lookupMethod: "EndsWith",
+            track: "sunbeams"
+        })
+
+        rm.environment(map, {
+            id: "TunnelRotatingLasersPair (10)",
+            lookupMethod: "EndsWith",
+            track: "sunbeams"
+        })
+
+        rm.environment(map, {
+            id: "TunnelRotatingLasersPair (11)",
+            lookupMethod: "EndsWith",
+            track: "sunbeams"
+        })
+        rm.environment(map, {
+            id: "TunnelRotatingLasersPair (12)",
+            lookupMethod: "EndsWith",
+            track: "sunbeams"
+        })
+        rm.environment(map, {
+            id: "TunnelRotatingLasersPair (13)",
+            lookupMethod: "EndsWith",
+            track: "sunbeams"
+        })
+        rm.environment(map, {
+            id: "TunnelRotatingLasersPair (14)",
+            lookupMethod: "EndsWith",
+            track: "sunbeams"
+        })
+        rm.animateTrack(map, {
+            track: "sunbeams",
+            animation: {
+                localPosition: [
+                    [0, 0, 450, 0]
+                ],
+                localRotation: [
+                    [90, 0, 0, 0]
+                ],
+                scale: [
+                    [50, 0.1, 1, 0]
+                ]
+            }
+        })
+    }
 
     /// ---- { EVENTS } -----
 

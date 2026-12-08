@@ -19,7 +19,9 @@ Shader "Vivify/Water"
 
         [Header(Ray March)]
         _MaxDistance ("Max Ray Distance", Float) = 60
-        _Steps ("Ray Steps", Range(8, 128)) = 64
+        _Steps ("Max Ray Steps", Range(8, 128)) = 24
+        _MinSteps ("Min Ray Steps", Range(2, 32)) = 6
+        _StepPixels ("Pixels Per Step", Range(1, 64)) = 12
         _Thickness ("Hit Thickness", Float) = 1.5
         _ThicknessFade ("Thickness Fade Start", Range(0, 1)) = 0.2
         _EdgeFade ("Screen Edge Fade", Range(0.001, 0.5)) = 0.05
@@ -99,6 +101,8 @@ Shader "Vivify/Water"
             float _MaxBlur;
             float _MaxDistance;
             float _Steps;
+            float _MinSteps;
+            float _StepPixels;
             float _Thickness;
             float _ThicknessFade;
             float _EdgeFade;
@@ -196,6 +200,7 @@ Shader "Vivify/Water"
                 #endif
 
                 fixed4 sum = SAMPLE_SCREEN_LOD(_WaterGrabTexture, grabUV);
+                if (radius * _ScreenParams.x < 1) return sum;
                 float weight = 1;
 
                 [unroll]
@@ -238,7 +243,9 @@ Shader "Vivify/Water"
                 ray.k1 = 1 / c1.w;
 
                 float tMax = ExitT(ray.uv0, ray.uv1 - ray.uv0);
-                float dt = tMax / _Steps;
+                float rayPixels = length((ray.uv1 - ray.uv0) * _ScreenParams.xy) * tMax;
+                float steps = clamp(ceil(rayPixels / _StepPixels), _MinSteps, _Steps);
+                float dt = tMax / steps;
                 float noise = frac(52.9829189 * frac(dot(i.pos.xy, float2(0.06711056, 0.00583715))));
 
                 float prevT = 0;
@@ -248,7 +255,7 @@ Shader "Vivify/Water"
                 float hitDiff = 0;
 
                 [loop]
-                for (int s = 0; s < (int)_Steps; s++)
+                for (int s = 0; s < (int)steps; s++)
                 {
                     t += dt;
                     if (t > tMax) break;
@@ -261,7 +268,7 @@ Shader "Vivify/Water"
                         float backDiff = diff;
 
                         [unroll]
-                        for (int b = 0; b < 6; b++)
+                        for (int b = 0; b < 4; b++)
                         {
                             float mid = (front + back) * 0.5;
                             float midDiff = DepthDifference(ray, mid);

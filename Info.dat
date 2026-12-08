@@ -32,6 +32,11 @@
           "_beatmapColorSchemeIdx" : 0,
           "_environmentNameIdx" : 0,
           "_customData" : {
+            "_settings" : {
+              "_graphics" : {
+                "_mainEffectGraphicsSettings" : 1
+              }
+            },
             "_suggestions" : [
               "Chroma"
             ],

@@ -93,6 +93,8 @@ Material:
     - _MaxBlur: 0.015
     - _MaxDistance: 150
     - _Metallic: 0.511
+    - _MinBlurPixels: 1.5
+    - _MinSteps: 8
     - _Mode: 0
     - _NearFadeEnd: 5
     - _NearFadeStart: 2
@@ -118,7 +120,9 @@ Material:
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
     - _SrcBlend: 1
-    - _Steps: 96
+    - _StepCurve: 1.5
+    - _StepPixels: 8
+    - _Steps: 32
     - _Thickness: 1
     - _ThicknessFade: 0.2
     - _ThicknessPerMeter: 0.1
