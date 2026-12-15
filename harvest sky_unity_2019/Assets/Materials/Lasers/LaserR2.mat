@@ -58,7 +58,7 @@ Material:
     m_Floats:
     - _Brightness: 1
     - _BumpScale: 1
-    - _CoreWhiteness: 0.6
+    - _CoreWhiteness: 0.1
     - _Cutoff: 0.5
     - _DetailNormalMapScale: 1
     - _DstBlend: 0

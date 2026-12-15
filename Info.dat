@@ -28,13 +28,20 @@
           "_difficultyRank" : 9,
           "_beatmapFilename" : "ExpertPlusStandard.dat",
           "_noteJumpMovementSpeed" : 17,
-          "_noteJumpStartBeatOffset" : -0.625,
+          "_noteJumpStartBeatOffset" : -0.75,
           "_beatmapColorSchemeIdx" : 0,
           "_environmentNameIdx" : 0,
           "_customData" : {
             "_settings" : {
               "_graphics" : {
                 "_mainEffectGraphicsSettings" : 1
+              },
+              "_playerOptions" : {
+                "_noteJumpDurationTypeSettings" : "Dynamic"
+              },
+              "_chroma" : {
+                "_disableChromaEvents" : false,
+                "_disableEnvironmentEnhancements" : false
               }
             },
             "_suggestions" : [
@@ -42,8 +49,8 @@
             ],
             "_colorLeft" : {"r":0.078,"g":0.678,"b":0.345},
             "_colorRight" : {"r":0.286,"g":0.471,"b":0.745},
-            "_envColorLeft" : {"r":0.733,"g":0,"b":1},
-            "_envColorRight" : {"r":0,"g":0.82,"b":0.612},
+            "_envColorLeft" : {"r":0.653,"g":0.275,"b":0.719},
+            "_envColorRight" : {"r":0,"g":0.694,"b":0.518},
             "_envColorWhite" : {"r":0.725,"g":0.725,"b":0.725},
             "_envColorLeftBoost" : {"r":1,"g":0,"b":0.616},
             "_envColorRightBoost" : {"r":0,"g":0.608,"b":1}

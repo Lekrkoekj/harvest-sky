@@ -56,7 +56,29 @@ async function doMap(file: rm.DIFFICULTY_NAME, chromaOnly: boolean = false) {
         }
     }
 
+    // Current _MaskSize of each glistening strip, so it's only set when it actually changes
+    const stripMaskSize = [0.2, 0.2];
+
+    // Off event widens the mask to full size, any other event moves the mask center with the brightness (0 = -0.15, 1 = 1.15)
+    function glisteningMask(event: rm.LightEvent, material: typeof materials.glisteningstrip1, strip: number) {
+        const values: Parameters<typeof material.set>[1] = {};
+
+        const size = event.value == 0 ? 1.5 : 0.2;
+        if (stripMaskSize[strip] != size) {
+            values._MaskSize = size;
+            stripMaskSize[strip] = size;
+        }
+
+        if (event.value != 0) {
+            const brightness = Math.min(Math.max(getEventColor(event)[3] ?? 1, 0), 1);
+            values._MaskCenter = [0.5, -0.15 + brightness * 1.3, 0, 0];
+        }
+
+        if (Object.keys(values).length > 0) material.set(map, values, event.beat);
+    }
+
     /// ---- { ENVIRONMENT } -----
+    
 
     rm.environmentRemoval(map, [
         "RailingFull",
@@ -221,12 +243,22 @@ async function doMap(file: rm.DIFFICULTY_NAME, chromaOnly: boolean = false) {
             const color = getEventColor(event);
             event.chromaColor = [color[0], color[1], color[2], brightness];
         }
+
+        // Glistening Strips
+        if(event.type == 0) {
+            // Map event color and brightness to color/brightness of strips
+            if(targetsLight(event, 1)) materials.glisteningstrip1.set(map, {_Color: getEventColor(event), _Brightness: getEventColor(event)[3]}, event.beat);
+            if(targetsLight(event, 2)) materials.glisteningstrip2.set(map, {_Color: getEventColor(event), _Brightness: getEventColor(event)[3]}, event.beat);
+            // Map event brightness to mask center. Off event changes mask size to full size, On event changes mask size back to smaller size.
+            if(targetsLight(event, 3)) glisteningMask(event, materials.glisteningstrip1, 0);
+            if(targetsLight(event, 4)) glisteningMask(event, materials.glisteningstrip2, 1);
+        }
     })
 
     // Map laser speed events to laser material speed value
     if (!chromaOnly) map.laserSpeedEvents.forEach(event => {
         if (event.type == 12) {
-            const speed = event.value;
+            const speed = event.value * 2;
             materials.laserl1.set(map, { _Speed: speed }, event.beat);
             materials.laserl2.set(map, { _Speed: speed }, event.beat);
             materials.laserl3.set(map, { _Speed: speed }, event.beat);
