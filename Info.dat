@@ -24,6 +24,138 @@
       "_beatmapCharacteristicName" : "Standard",
       "_difficultyBeatmaps" : [
         {
+          "_difficulty" : "Easy",
+          "_difficultyRank" : 1,
+          "_beatmapFilename" : "EasyStandard.dat",
+          "_noteJumpMovementSpeed" : 14,
+          "_noteJumpStartBeatOffset" : -0.5,
+          "_beatmapColorSchemeIdx" : 0,
+          "_environmentNameIdx" : 0,
+          "_customData" : {
+            "_settings" : {
+              "_graphics" : {
+                "_mainEffectGraphicsSettings" : 1
+              },
+              "_playerOptions" : {
+                "_noteJumpDurationTypeSettings" : "Dynamic"
+              },
+              "_chroma" : {
+                "_disableChromaEvents" : false,
+                "_disableEnvironmentEnhancements" : false
+              }
+            },
+            "_suggestions" : [
+              "Chroma"
+            ],
+            "_colorLeft" : {"r":0.078,"g":0.678,"b":0.345},
+            "_colorRight" : {"r":0.286,"g":0.471,"b":0.745},
+            "_envColorLeft" : {"r":0.653,"g":0.275,"b":0.719},
+            "_envColorRight" : {"r":0,"g":0.694,"b":0.518},
+            "_envColorWhite" : {"r":0.725,"g":0.725,"b":0.725},
+            "_envColorLeftBoost" : {"r":1,"g":0,"b":0.616},
+            "_envColorRightBoost" : {"r":0,"g":0.608,"b":1}
+          }
+        },
+        {
+          "_difficulty" : "Normal",
+          "_difficultyRank" : 3,
+          "_beatmapFilename" : "NormalStandard.dat",
+          "_noteJumpMovementSpeed" : 14,
+          "_noteJumpStartBeatOffset" : -0.5,
+          "_beatmapColorSchemeIdx" : 0,
+          "_environmentNameIdx" : 0,
+          "_customData" : {
+            "_settings" : {
+              "_graphics" : {
+                "_mainEffectGraphicsSettings" : 1
+              },
+              "_playerOptions" : {
+                "_noteJumpDurationTypeSettings" : "Dynamic"
+              },
+              "_chroma" : {
+                "_disableChromaEvents" : false,
+                "_disableEnvironmentEnhancements" : false
+              }
+            },
+            "_suggestions" : [
+              "Chroma"
+            ],
+            "_colorLeft" : {"r":0.078,"g":0.678,"b":0.345},
+            "_colorRight" : {"r":0.286,"g":0.471,"b":0.745},
+            "_envColorLeft" : {"r":0.653,"g":0.275,"b":0.719},
+            "_envColorRight" : {"r":0,"g":0.694,"b":0.518},
+            "_envColorWhite" : {"r":0.725,"g":0.725,"b":0.725},
+            "_envColorLeftBoost" : {"r":1,"g":0,"b":0.616},
+            "_envColorRightBoost" : {"r":0,"g":0.608,"b":1}
+          }
+        },
+        {
+          "_difficulty" : "Hard",
+          "_difficultyRank" : 5,
+          "_beatmapFilename" : "HardStandard.dat",
+          "_noteJumpMovementSpeed" : 15,
+          "_noteJumpStartBeatOffset" : -0.5,
+          "_beatmapColorSchemeIdx" : 0,
+          "_environmentNameIdx" : 0,
+          "_customData" : {
+            "_settings" : {
+              "_graphics" : {
+                "_mainEffectGraphicsSettings" : 1
+              },
+              "_playerOptions" : {
+                "_noteJumpDurationTypeSettings" : "Dynamic"
+              },
+              "_chroma" : {
+                "_disableChromaEvents" : false,
+                "_disableEnvironmentEnhancements" : false
+              }
+            },
+            "_suggestions" : [
+              "Chroma"
+            ],
+            "_colorLeft" : {"r":0.078,"g":0.678,"b":0.345},
+            "_colorRight" : {"r":0.286,"g":0.471,"b":0.745},
+            "_envColorLeft" : {"r":0.653,"g":0.275,"b":0.719},
+            "_envColorRight" : {"r":0,"g":0.694,"b":0.518},
+            "_envColorWhite" : {"r":0.725,"g":0.725,"b":0.725},
+            "_envColorLeftBoost" : {"r":1,"g":0,"b":0.616},
+            "_envColorRightBoost" : {"r":0,"g":0.608,"b":1}
+          }
+        },
+        {
+          "_difficulty" : "Expert",
+          "_difficultyRank" : 7,
+          "_beatmapFilename" : "ExpertStandard.dat",
+          "_noteJumpMovementSpeed" : 16,
+          "_noteJumpStartBeatOffset" : -0.625,
+          "_beatmapColorSchemeIdx" : 0,
+          "_environmentNameIdx" : 0,
+          "_customData" : {
+            "_settings" : {
+              "_graphics" : {
+                "_mainEffectGraphicsSettings" : 1
+              },
+              "_playerOptions" : {
+                "_noteJumpDurationTypeSettings" : "Dynamic"
+              },
+              "_chroma" : {
+                "_disableChromaEvents" : false,
+                "_disableEnvironmentEnhancements" : false
+              }
+            },
+            "_suggestions" : [
+              "Chroma"
+            ],
+            "_colorLeft" : {"r":0.078,"g":0.678,"b":0.345},
+            "_colorRight" : {"r":0.286,"g":0.471,"b":0.745},
+            "_envColorLeft" : {"r":0.653,"g":0.275,"b":0.719},
+            "_envColorRight" : {"r":0,"g":0.694,"b":0.518},
+            "_envColorWhite" : {"r":0.725,"g":0.725,"b":0.725},
+            "_envColorLeftBoost" : {"r":1,"g":0,"b":0.616},
+            "_envColorRightBoost" : {"r":0,"g":0.608,"b":1}
+          }
+        },
+        {
           "_difficulty" : "ExpertPlus",
           "_difficultyRank" : 9,
           "_beatmapFilename" : "ExpertPlusStandard.dat",
@@ -57,6 +189,180 @@
           }
         }
       ]
+    },
+    {
+      "_beatmapCharacteristicName" : "Lawless",
+      "_difficultyBeatmaps" : [
+        {
+          "_difficulty" : "Easy",
+          "_difficultyRank" : 1,
+          "_beatmapFilename" : "EasyLawless.dat",
+          "_noteJumpMovementSpeed" : 14,
+          "_noteJumpStartBeatOffset" : -0.5,
+          "_beatmapColorSchemeIdx" : 0,
+          "_environmentNameIdx" : 0,
+          "_customData" : {
+            "_settings" : {
+              "_graphics" : {
+                "_mainEffectGraphicsSettings" : 1
+              },
+              "_playerOptions" : {
+                "_noteJumpDurationTypeSettings" : "Dynamic"
+              },
+              "_chroma" : {
+                "_disableChromaEvents" : false,
+                "_disableEnvironmentEnhancements" : false
+              }
+            },
+            "_suggestions" : [
+              "Chroma"
+            ],
+            "_colorLeft" : {"r":0.078,"g":0.678,"b":0.345},
+            "_colorRight" : {"r":0.286,"g":0.471,"b":0.745},
+            "_envColorLeft" : {"r":0.653,"g":0.275,"b":0.719},
+            "_envColorRight" : {"r":0,"g":0.694,"b":0.518},
+            "_envColorWhite" : {"r":0.725,"g":0.725,"b":0.725},
+            "_envColorLeftBoost" : {"r":1,"g":0,"b":0.616},
+            "_envColorRightBoost" : {"r":0,"g":0.608,"b":1}
+          }
+        },
+        {
+          "_difficulty" : "Normal",
+          "_difficultyRank" : 3,
+          "_beatmapFilename" : "NormalLawless.dat",
+          "_noteJumpMovementSpeed" : 14,
+          "_noteJumpStartBeatOffset" : -0.5,
+          "_beatmapColorSchemeIdx" : 0,
+          "_environmentNameIdx" : 0,
+          "_customData" : {
+            "_settings" : {
+              "_graphics" : {
+                "_mainEffectGraphicsSettings" : 1
+              },
+              "_playerOptions" : {
+                "_noteJumpDurationTypeSettings" : "Dynamic"
+              },
+              "_chroma" : {
+                "_disableChromaEvents" : false,
+                "_disableEnvironmentEnhancements" : false
+              }
+            },
+            "_suggestions" : [
+              "Chroma"
+            ],
+            "_colorLeft" : {"r":0.078,"g":0.678,"b":0.345},
+            "_colorRight" : {"r":0.286,"g":0.471,"b":0.745},
+            "_envColorLeft" : {"r":0.653,"g":0.275,"b":0.719},
+            "_envColorRight" : {"r":0,"g":0.694,"b":0.518},
+            "_envColorWhite" : {"r":0.725,"g":0.725,"b":0.725},
+            "_envColorLeftBoost" : {"r":1,"g":0,"b":0.616},
+            "_envColorRightBoost" : {"r":0,"g":0.608,"b":1}
+          }
+        },
+        {
+          "_difficulty" : "Hard",
+          "_difficultyRank" : 5,
+          "_beatmapFilename" : "HardLawless.dat",
+          "_noteJumpMovementSpeed" : 15,
+          "_noteJumpStartBeatOffset" : -0.5,
+          "_beatmapColorSchemeIdx" : 0,
+          "_environmentNameIdx" : 0,
+          "_customData" : {
+            "_settings" : {
+              "_graphics" : {
+                "_mainEffectGraphicsSettings" : 1
+              },
+              "_playerOptions" : {
+                "_noteJumpDurationTypeSettings" : "Dynamic"
+              },
+              "_chroma" : {
+                "_disableChromaEvents" : false,
+                "_disableEnvironmentEnhancements" : false
+              }
+            },
+            "_suggestions" : [
+              "Chroma"
+            ],
+            "_colorLeft" : {"r":0.078,"g":0.678,"b":0.345},
+            "_colorRight" : {"r":0.286,"g":0.471,"b":0.745},
+            "_envColorLeft" : {"r":0.653,"g":0.275,"b":0.719},
+            "_envColorRight" : {"r":0,"g":0.694,"b":0.518},
+            "_envColorWhite" : {"r":0.725,"g":0.725,"b":0.725},
+            "_envColorLeftBoost" : {"r":1,"g":0,"b":0.616},
+            "_envColorRightBoost" : {"r":0,"g":0.608,"b":1}
+          }
+        },
+        {
+          "_difficulty" : "Expert",
+          "_difficultyRank" : 7,
+          "_beatmapFilename" : "ExpertLawless.dat",
+          "_noteJumpMovementSpeed" : 16,
+          "_noteJumpStartBeatOffset" : -0.625,
+          "_beatmapColorSchemeIdx" : 0,
+          "_environmentNameIdx" : 0,
+          "_customData" : {
+            "_settings" : {
+              "_graphics" : {
+                "_mainEffectGraphicsSettings" : 1
+              },
+              "_playerOptions" : {
+                "_noteJumpDurationTypeSettings" : "Dynamic"
+              },
+              "_chroma" : {
+                "_disableChromaEvents" : false,
+                "_disableEnvironmentEnhancements" : false
+              }
+            },
+            "_suggestions" : [
+              "Chroma"
+            ],
+            "_colorLeft" : {"r":0.078,"g":0.678,"b":0.345},
+            "_colorRight" : {"r":0.286,"g":0.471,"b":0.745},
+            "_envColorLeft" : {"r":0.653,"g":0.275,"b":0.719},
+            "_envColorRight" : {"r":0,"g":0.694,"b":0.518},
+            "_envColorWhite" : {"r":0.725,"g":0.725,"b":0.725},
+            "_envColorLeftBoost" : {"r":1,"g":0,"b":0.616},
+            "_envColorRightBoost" : {"r":0,"g":0.608,"b":1}
+          }
+        },
+        {
+          "_difficulty" : "ExpertPlus",
+          "_difficultyRank" : 9,
+          "_beatmapFilename" : "ExpertPlusLawless.dat",
+          "_noteJumpMovementSpeed" : 17,
+          "_noteJumpStartBeatOffset" : -0.75,
+          "_beatmapColorSchemeIdx" : 0,
+          "_environmentNameIdx" : 0,
+          "_customData" : {
+            "_settings" : {
+              "_graphics" : {
+                "_mainEffectGraphicsSettings" : 1
+              },
+              "_playerOptions" : {
+                "_noteJumpDurationTypeSettings" : "Dynamic"
+              },
+              "_chroma" : {
+                "_disableChromaEvents" : false,
+                "_disableEnvironmentEnhancements" : false
+              }
+            },
+            "_suggestions" : [
+              "Chroma"
+            ],
+            "_colorLeft" : {"r":0.078,"g":0.678,"b":0.345},
+            "_colorRight" : {"r":0.286,"g":0.471,"b":0.745},
+            "_envColorLeft" : {"r":0.653,"g":0.275,"b":0.719},
+            "_envColorRight" : {"r":0,"g":0.694,"b":0.518},
+            "_envColorWhite" : {"r":0.725,"g":0.725,"b":0.725},
+            "_envColorLeftBoost" : {"r":1,"g":0,"b":0.616},
+            "_envColorRightBoost" : {"r":0,"g":0.608,"b":1}
+          }
+        }
+      ],
+      "_customData" : {
+        "_characteristicLabel" : "NO Vivify",
+        "_characteristicIconImageFilename" : "no vivify symbol.png"
+      }
     }
   ],
   "_customData" : {

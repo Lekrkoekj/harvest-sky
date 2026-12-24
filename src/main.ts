@@ -78,69 +78,75 @@ async function doMap(file: rm.DIFFICULTY_NAME, chromaOnly: boolean = false) {
     }
 
     /// ---- { ENVIRONMENT } -----
-    
+    if (!chromaOnly) {
+        rm.environmentRemoval(map, [
+            "RailingFull",
+            "RailingCurveF",
+            "LeftRail",
+            "RightRail",
+            "PlayersPlace",
+            "Clouds",
+            "Waterfall",
+            "Mountains",
+            "Smoke",
+            "Rain",
+            "LightRailingSegment",
+            "BottomPairLasers",
+            "LeftFarRail",
+            "RightFarRail",
+            "Sun",
+            "Moon"
+        ], "Contains");
+        rm.environment(map, "Smoke", "Contains").scale = [10, 10, 10]
+    }
 
-    rm.environmentRemoval(map, [
-        "RailingFull",
-        "RailingCurveF",
-        "LeftRail",
-        "RightRail",
-        "PlayersPlace",
-        "Clouds",
-        "Waterfall",
-        "Mountains",
-        "Smoke",
-        "Rain",
-        "LightRailingSegment",
-        "BottomPairLasers",
-        "LeftFarRail",
-        "RightFarRail",
-        "Sun",
-        "Moon"
-    ], "Contains");
-    rm.environment(map, "Smoke", "Contains").scale = [10, 10, 10]
+    // Vivify rendering setup and prefabs
+    let environment: ReturnType<typeof prefabs.environment.instantiate>;
+    if (!chromaOnly) {
+        rm.setRenderingSettings(map, {
+            qualitySettings: {
+                realtimeReflectionProbes: rm.BOOLEAN.True,
+                shadows: rm.SHADOWS.HardOnly,
+                shadowDistance: 64,
+                shadowResolution: rm.SHADOW_RESOLUTION.High,
+                softParticles: rm.BOOLEAN.True,
+            },
+            beat: 0
+        })
 
-    rm.setRenderingSettings(map, {
-        qualitySettings: {
-            realtimeReflectionProbes: rm.BOOLEAN.True,
-            shadows: rm.SHADOWS.HardOnly,
-            shadowDistance: 64,
-            shadowResolution: rm.SHADOW_RESOLUTION.High,
-            softParticles: rm.BOOLEAN.True,
-        },
-        beat: 0
-    })
+        rm.setCameraProperty(map, 0, { depthTextureMode: ['Depth'] })
 
-    rm.setCameraProperty(map, 0, { depthTextureMode: ['Depth'] })
+        rm.setGlobalProperty(map, 0, [
+            { id: "_TrackLaneYPosition", type: "Float", value: 0 }
+        ])
 
-    rm.setGlobalProperty(map, 0, [
-        { id: "_TrackLaneYPosition", type: "Float", value: 0 }
-    ])
+        environment = prefabs.environment.instantiate(map, 0);
+        prefabs.skybox.instantiate(map, 0);
+        prefabs.stars.instantiate(map, 0);
+        prefabs.laserl1.instantiate(map, 0);
+        prefabs.laserl2.instantiate(map, 0);
+        prefabs.laserl3.instantiate(map, 0);
+        prefabs.laserr1.instantiate(map, 0);
+        prefabs.laserr2.instantiate(map, 0);
+        prefabs.laserr3.instantiate(map, 0);
+    }
 
-    const environment = prefabs.environment.instantiate(map, 0);
-    prefabs.skybox.instantiate(map, 0);
-    prefabs.stars.instantiate(map, 0);
-    prefabs.laserl1.instantiate(map, 0);
-    prefabs.laserl2.instantiate(map, 0);
-    prefabs.laserl3.instantiate(map, 0);
-    prefabs.laserr1.instantiate(map, 0);
-    prefabs.laserr2.instantiate(map, 0);
-    prefabs.laserr3.instantiate(map, 0);
-
-    rm.environment(map, {
-        id: "s.[0]PillarL",
-        lookupMethod: "EndsWith",
-        "localRotation": [
-            60,
-            90,
-            -50
-        ],
-        "localPosition": [
-            -9.5,
-            2.5,
-            -11.5
-        ]
-    })
+    if (!chromaOnly) {
+        rm.environment(map, {
+            id: "s.[0]PillarL",
+            lookupMethod: "EndsWith",
+            "localRotation": [
+                60,
+                90,
+                -50
+            ],
+            "localPosition": [
+                -9.5,
+                2.5,
+                -11.5
+            ]
+        })
+    }
 
     // Cave laser speed setup
     if (!chromaOnly) {
@@ -353,17 +359,19 @@ async function doMap(file: rm.DIFFICULTY_NAME, chromaOnly: boolean = false) {
     /// ---- { EVENTS } -----
 
     // Firefly pulses
-    fireflyPulses(165, 227, 1, 5) // Chorus 2
-    fireflyPulses(228, 228, 1, 8, 1.5)// Chorus 2 end
-    fireflyPulses(236, 243, 1, 3) // underscores Verse
-    fireflyPulses(252, 259, 1, 3) // underscores Verse
-    fireflyPulses(292, 292, 1, 7, 2) // Chorus 3 beginning
-    fireflyPulses(296, 296, 1, 7, 2) // Chorus 3 beginning
-    fireflyPulses(300, 356, 1, 7) // Chorus 3
-    fireflyPulses(420, 420, 1, 9, 2) // Chorus 4 beginning
-    fireflyPulses(424, 424, 1, 9, 2) // Chorus 4 beginning
-    fireflyPulses(428, 473, 1, 9) // Chorus 4
-    fireflyPulses(474, 474, 1, 10, 4) // Chorus 4 end
+    if (!chromaOnly) {
+        fireflyPulses(165, 227, 1, 5) // Chorus 2
+        fireflyPulses(228, 228, 1, 8, 1.5)// Chorus 2 end
+        fireflyPulses(236, 243, 1, 3) // underscores Verse
+        fireflyPulses(252, 259, 1, 3) // underscores Verse
+        fireflyPulses(292, 292, 1, 7, 2) // Chorus 3 beginning
+        fireflyPulses(296, 296, 1, 7, 2) // Chorus 3 beginning
+        fireflyPulses(300, 356, 1, 7) // Chorus 3
+        fireflyPulses(420, 420, 1, 9, 2) // Chorus 4 beginning
+        fireflyPulses(424, 424, 1, 9, 2) // Chorus 4 beginning
+        fireflyPulses(428, 473, 1, 9) // Chorus 4
+        fireflyPulses(474, 474, 1, 10, 4) // Chorus 4 end
+    }
 
     // Assign all notes to a track
     if(!chromaOnly) map.allNotes.forEach(note => {
@@ -393,6 +401,15 @@ async function doMap(file: rm.DIFFICULTY_NAME, chromaOnly: boolean = false) {
 
 await Promise.all([
     doMap('ExpertPlusStandard'),
+    doMap('ExpertStandard'),
+    doMap('HardStandard'),
+    doMap('NormalStandard'),
+    doMap('EasyStandard'),
+    doMap('ExpertPlusLawless', true),
+    doMap('ExpertLawless', true),
+    doMap('HardLawless', true),
+    doMap('NormalLawless', true),
+    doMap('EasyLawless', true),
 ])
 
 // ----------- { OUTPUT } -----------
