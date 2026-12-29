@@ -236,10 +236,11 @@ async function doMap(file: rm.DIFFICULTY_NAME, chromaOnly: boolean = false) {
         if (event.type == 11 && targetsLight(event, 8)) materials.orer8.set(map, { _Brightness: getEventColor(event)[3] }, event.beat);
         if (event.type == 11 && targetsLight(event, 9)) materials.orer9.set(map, { _Brightness: getEventColor(event)[3] }, event.beat);
 
-        // Stars
+        // Stars and mountain mist
         if(event.type == 4) {
             const brightness = getEventColor(event)[3] ?? 0;
             materials.stars.set(map, {_Brightness: brightness * 3}, event.beat) // x3 because _Brightness at 3 is 100%
+            materials.mountainmist.set(map, {_MistOpacity: Math.min(Math.max(brightness, 0.25), 1)}, event.beat) // Never below 0.25 so the mist does not fully disappear
         }
 
         // Sunbeams
