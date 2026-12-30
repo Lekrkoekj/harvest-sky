@@ -58,6 +58,15 @@ async function doMap(file: rm.DIFFICULTY_NAME, chromaOnly: boolean = false) {
 
     // Current _MaskSize of each glistening strip, so it's only set when it actually changes
     const stripMaskSize = [0.2, 0.2];
+    const stripMaskCenter = [-0.15, -0.15];
+
+    // Light from the lasers and glistening strips on the cave rocks. Grouped per beat so every beat only needs one material change
+    const rockLights = new Map<number, Record<string, rm.ColorVec>>();
+    function lightRocks(beat: number, property: string, value: rm.ColorVec) {
+        const values = rockLights.get(beat) ?? {};
+        values[property] = value;
+        rockLights.set(beat, values);
+    }
 
     // Off event widens the mask to full size, any other event moves the mask center with the brightness (0 = -0.15, 1 = 1.15)
     function glisteningMask(event: rm.LightEvent, material: typeof materials.glisteningstrip1, strip: number) {
@@ -71,10 +80,14 @@ async function doMap(file: rm.DIFFICULTY_NAME, chromaOnly: boolean = false) {
 
         if (event.value != 0) {
             const brightness = Math.min(Math.max(getEventColor(event)[3] ?? 1, 0), 1);
-            values._MaskCenter = [0.5, -0.15 + brightness * 1.3, 0, 0];
+            stripMaskCenter[strip] = -0.15 + brightness * 1.3;
+            values._MaskCenter = [0.5, stripMaskCenter[strip], 0, 0];
         }
 
-        if (Object.keys(values).length > 0) material.set(map, values, event.beat);
+        if (Object.keys(values).length > 0) {
+            material.set(map, values, event.beat);
+            lightRocks(event.beat, `_Strip${strip + 1}Mask`, [stripMaskCenter[strip], stripMaskSize[strip], 0, 0]);
+        }
     }
 
     /// ---- { ENVIRONMENT } -----
@@ -156,6 +169,7 @@ async function doMap(file: rm.DIFFICULTY_NAME, chromaOnly: boolean = false) {
         materials.laserr1.set(map, { _Speed: 0 }, 0);
         materials.laserr2.set(map, { _Speed: 0 }, 0);
         materials.laserr3.set(map, { _Speed: 0 }, 0);
+        materials.rock.set(map, { _LaserSpeedL: 0, _LaserSpeedR: 0 }, 0);
     }
 
     // Cave laser color setup
@@ -166,6 +180,14 @@ async function doMap(file: rm.DIFFICULTY_NAME, chromaOnly: boolean = false) {
         materials.laserr1.set(map, { _Color: [0, 0, 0, 0] }, 0);
         materials.laserr2.set(map, { _Color: [0, 0, 0, 0] }, 0);
         materials.laserr3.set(map, { _Color: [0, 0, 0, 0] }, 0);
+        materials.rock.set(map, {
+            _LaserL1Color: [0, 0, 0, 0],
+            _LaserL2Color: [0, 0, 0, 0],
+            _LaserL3Color: [0, 0, 0, 0],
+            _LaserR1Color: [0, 0, 0, 0],
+            _LaserR2Color: [0, 0, 0, 0],
+            _LaserR3Color: [0, 0, 0, 0],
+        }, 0);
     }
 
     // Cave ores brightness setup
@@ -195,23 +217,29 @@ async function doMap(file: rm.DIFFICULTY_NAME, chromaOnly: boolean = false) {
         // Left lasers
         if (event.type == 1 && targetsLight(event, 1)) {
             materials.laserl1.set(map, { _Color: getEventColor(event) }, event.beat);
+            lightRocks(event.beat, '_LaserL1Color', getEventColor(event));
         }
         if (event.type == 6 && targetsLight(event, 1)) {
             materials.laserl2.set(map, { _Color: getEventColor(event) }, event.beat);
+            lightRocks(event.beat, '_LaserL2Color', getEventColor(event));
         }
         if (event.type == 7 && targetsLight(event, 1)) {
             materials.laserl3.set(map, { _Color: getEventColor(event) }, event.beat);
+            lightRocks(event.beat, '_LaserL3Color', getEventColor(event));
         }
 
         // Right lasers
         if (event.type == 1 && targetsLight(event, 2)) {
             materials.laserr1.set(map, { _Color: getEventColor(event) }, event.beat);
+            lightRocks(event.beat, '_LaserR1Color', getEventColor(event));
         }
         if (event.type == 6 && targetsLight(event, 2)) {
             materials.laserr2.set(map, { _Color: getEventColor(event) }, event.beat);
+            lightRocks(event.beat, '_LaserR2Color', getEventColor(event));
         }
         if (event.type == 7 && targetsLight(event, 2)) {
             materials.laserr3.set(map, { _Color: getEventColor(event) }, event.beat);
+            lightRocks(event.beat, '_LaserR3Color', getEventColor(event));
         }
 
         // Left ores
@@ -254,13 +282,21 @@ async function doMap(file: rm.DIFFICULTY_NAME, chromaOnly: boolean = false) {
         // Glistening Strips
         if(event.type == 0) {
             // Map event color and brightness to color/brightness of strips
-            if(targetsLight(event, 1)) materials.glisteningstrip1.set(map, {_Color: getEventColor(event), _Brightness: getEventColor(event)[3]}, event.beat);
-            if(targetsLight(event, 2)) materials.glisteningstrip2.set(map, {_Color: getEventColor(event), _Brightness: getEventColor(event)[3]}, event.beat);
+            if(targetsLight(event, 1)) {
+                materials.glisteningstrip1.set(map, {_Color: getEventColor(event), _Brightness: getEventColor(event)[3]}, event.beat);
+                lightRocks(event.beat, '_Strip1Color', getEventColor(event));
+            }
+            if(targetsLight(event, 2)) {
+                materials.glisteningstrip2.set(map, {_Color: getEventColor(event), _Brightness: getEventColor(event)[3]}, event.beat);
+                lightRocks(event.beat, '_Strip2Color', getEventColor(event));
+            }
             // Map event brightness to mask center. Off event changes mask size to full size, On event changes mask size back to smaller size.
             if(targetsLight(event, 3)) glisteningMask(event, materials.glisteningstrip1, 0);
             if(targetsLight(event, 4)) glisteningMask(event, materials.glisteningstrip2, 1);
         }
     })
+
+    if (!chromaOnly) rockLights.forEach((values, beat) => materials.rock.set(map, values, beat));
 
     // Map laser speed events to laser material speed value
     if (!chromaOnly) map.laserSpeedEvents.forEach(event => {
@@ -269,12 +305,14 @@ async function doMap(file: rm.DIFFICULTY_NAME, chromaOnly: boolean = false) {
             materials.laserl1.set(map, { _Speed: speed }, event.beat);
             materials.laserl2.set(map, { _Speed: speed }, event.beat);
             materials.laserl3.set(map, { _Speed: speed }, event.beat);
+            materials.rock.set(map, { _LaserSpeedL: speed }, event.beat);
         }
         if (event.type == 13) {
             const speed = event.value;
             materials.laserr1.set(map, { _Speed: speed }, event.beat);
             materials.laserr2.set(map, { _Speed: speed }, event.beat);
             materials.laserr3.set(map, { _Speed: speed }, event.beat);
+            materials.rock.set(map, { _LaserSpeedR: speed }, event.beat);
         }
     })
 

@@ -122,7 +122,7 @@ Material:
     - _SrcBlend: 1
     - _StepCurve: 1.5
     - _StepPixels: 8
-    - _Steps: 24
+    - _Steps: 20
     - _Thickness: 1
     - _ThicknessFade: 0.2
     - _ThicknessPerMeter: 0.1

@@ -17,6 +17,31 @@ Shader "Vivify/Rock"
         _WaterHeight ("Water Height", Float) = 0
         _WetHeight ("Wet Band Height", Float) = 0.4
         _WetDarken ("Wet Darkening", Range(0, 1)) = 0.5
+
+        [Header(Laser Light)]
+        _LaserLight ("Laser Light Strength", Range(0, 20)) = 0
+        _LaserLightRange ("Laser Light Range", Range(1, 100)) = 65
+        _LaserLightBoost ("Distant Wall Boost", Range(1, 30)) = 12
+        _LaserLightCeiling ("Laser Ceiling Light", Range(0, 1)) = 0.2
+        _LaserLightWrap ("Laser Light Softness", Range(0, 1)) = 0.2
+        _LaserSpeedL ("Left Laser Speed", Float) = 8
+        _LaserSpeedR ("Right Laser Speed", Float) = 8
+        [HDR] _LaserL1Color ("Laser L1 Color", Color) = (0, 0.498, 1, 1)
+        [HDR] _LaserL2Color ("Laser L2 Color", Color) = (0.13, 1, 0, 1)
+        [HDR] _LaserL3Color ("Laser L3 Color", Color) = (1, 0, 0, 1)
+        [HDR] _LaserR1Color ("Laser R1 Color", Color) = (0.398, 0, 1, 1)
+        [HDR] _LaserR2Color ("Laser R2 Color", Color) = (0.027, 0.226, 0.148, 1)
+        [HDR] _LaserR3Color ("Laser R3 Color", Color) = (1, 1, 1, 1)
+
+        [Header(Glistening Strip Light)]
+        _StripLight ("Strip Light (Relative To Lasers)", Range(0, 10)) = 2
+        _StripLightRange ("Strip Light Range", Range(1, 200)) = 130
+        _StripLightBoost ("Strip Distant Rock Boost", Range(1, 100)) = 40
+        _StripLightCeiling ("Strip Ceiling Light", Range(0, 1)) = 1
+        [HDR] _Strip1Color ("Strip 1 Color", Color) = (1, 1, 1, 1)
+        [HDR] _Strip2Color ("Strip 2 Color", Color) = (1, 1, 1, 1)
+        _Strip1Mask ("Strip 1 Mask (X = Center, Y = Size)", Vector) = (-0.15, 0.2, 0, 0)
+        _Strip2Mask ("Strip 2 Mask (X = Center, Y = Size)", Vector) = (-0.15, 0.2, 0, 0)
     }
     SubShader
     {
@@ -76,6 +101,160 @@ Shader "Vivify/Rock"
             float _WetHeight;
             float _WetDarken;
 
+            #if !defined(SHADER_API_MOBILE)
+            float _LaserLight;
+            float _LaserLightRange;
+            float _LaserLightBoost;
+            float _LaserLightCeiling;
+            float _LaserLightWrap;
+            float _LaserSpeedL;
+            float _LaserSpeedR;
+            float4 _LaserL1Color;
+            float4 _LaserL2Color;
+            float4 _LaserL3Color;
+            float4 _LaserR1Color;
+            float4 _LaserR2Color;
+            float4 _LaserR3Color;
+            float _StripLight;
+            float _StripLightRange;
+            float _StripLightBoost;
+            float _StripLightCeiling;
+            float4 _Strip1Color;
+            float4 _Strip2Color;
+            float4 _Strip1Mask;
+            float4 _Strip2Mask;
+
+            // World position of the bottom of each laser, and the vector from there to the top.
+            // Must match the laser prefabs: L1, L2, L3, R1, R2, R3
+            static const float3 LASER_BOTTOM[6] =
+            {
+                float3(-10.613, 1.976, 13.737), float3(-15.104, 0.945, 29.830), float3(-16.224, 0.906, 47.670),
+                float3(16.072, 1.653, 20.850), float3(21.766, 0.798, 38.514), float3(22.051, -0.514, 55.691)
+            };
+            static const float3 LASER_BEAM[6] =
+            {
+                float3(-7.224, 44.938, 0), float3(3.512, 41.996, 0), float3(9.346, 49.886, 0),
+                float3(6.774, 35.640, 0), float3(-3.164, 38.478, 4.210), float3(-7.208, 42.970, 3.584)
+            };
+            static const float LASER_OFFSET[6] = { 300, 200, 0, 300, 200, 0 };
+
+            // World positions along each glistening strip, evenly spaced from UV y = 0 to 1.
+            // Must match the strips in the Environment prefab
+            static const float3 STRIP1[12] =
+            {
+                float3(-21.89, -0.83, 15.06), float3(-18.16, -0.22, 16.14), float3(-13.72, 1.39, 18.16), float3(-7.79, 3.37, 19.77),
+                float3(-4.09, 6.21, 22.91), float3(-2.28, 8.85, 25.82), float3(-0.11, 10.44, 27.92), float3(3.87, 10.16, 28.82),
+                float3(8.68, 7.79, 31.18), float3(12.59, 3.13, 33.78), float3(16.04, -0.91, 32.14), float3(19.96, -1.42, 32.03)
+            };
+            static const float3 STRIP2[12] =
+            {
+                float3(28.84, -9.54, 4.03), float3(24.1, -7.56, 6.84), float3(18.87, -3.7, 11.06), float3(11.63, 1.43, 15.37),
+                float3(8.03, 7.11, 20.66), float3(6.94, 11.89, 24.92), float3(4.86, 14.99, 28.33), float3(-0.53, 15.4, 31.02),
+                float3(-7.43, 11.62, 35.85), float3(-13.75, 3.1, 40.64), float3(-20.1, -3.15, 40.05), float3(-25.68, -2.91, 41.47)
+            };
+            // Part of each strip that is above the water (UV y)
+            static const float4 STRIP_VISIBLE = float4(0.12, 0.87, 0.25, 0.85);
+
+            // Light received from a line that goes from a to b (both relative to the surface)
+            float3 LineLight(float3 a, float3 b, inout float distanceSq)
+            {
+                float3 ab = b - a;
+                float3 closest = a + ab * saturate(-dot(a, ab) / max(dot(ab, ab), 1e-4));
+                distanceSq = min(distanceSq, dot(closest, closest));
+
+                float la = length(a);
+                float lb = length(b);
+                return (a / la + b / lb) * length(ab) / max(la * lb + dot(a, b), 1e-3);
+            }
+
+            float LineDiffuse(float3 e, float distanceSq, float3 n, float range, float boost)
+            {
+                float fade = saturate(1 - distanceSq / (range * range));
+                float strength = length(e);
+                float diffuse = max(dot(n, e) + strength * _LaserLightWrap, 0) / (1 + _LaserLightWrap);
+
+                // Evens out the light on rocks close to the beam and walls far from it
+                return diffuse * boost / (1 + strength * boost) * fade * fade;
+            }
+
+            float3 StripPoint(bool second, float v)
+            {
+                float x = saturate(v) * 11;
+                int i = min((int)x, 10);
+                float3 a = second ? STRIP2[i] : STRIP1[i];
+                float3 b = second ? STRIP2[i + 1] : STRIP1[i + 1];
+                return lerp(a, b, x - i);
+            }
+
+            float3 StripLighting(float3 worldPos, float3 n)
+            {
+                float3 light = 0;
+
+                [loop]
+                for (int s = 0; s < 2; s++)
+                {
+                    bool second = s == 1;
+                    float4 color = second ? _Strip2Color : _Strip1Color;
+                    float2 mask = second ? _Strip2Mask.xy : _Strip1Mask.xy;
+                    float2 visible = second ? STRIP_VISIBLE.zw : STRIP_VISIBLE.xy;
+
+                    // Lit part of the strip. The soft edge of the mask makes it a bit shorter than the mask itself
+                    float from = max(mask.x - mask.y * 0.75, visible.x);
+                    float to = min(mask.x + mask.y * 0.75, visible.y);
+                    float3 rgb = color.rgb * color.a;
+
+                    [branch]
+                    if (to > from && max(max(rgb.r, rgb.g), rgb.b) > 0.001)
+                    {
+                        float3 a = StripPoint(second, from) - worldPos;
+                        float3 b = StripPoint(second, (from + to) * 0.5) - worldPos;
+                        float3 c = StripPoint(second, to) - worldPos;
+
+                        float distanceSq = 1e6;
+                        float3 e = LineLight(a, b, distanceSq);
+                        e += LineLight(b, c, distanceSq);
+
+                        // Keeps the whole strip from being much brighter than a short moving part of it
+                        e *= 15 / (15 + length(b - a) + length(c - b));
+                        light += rgb * LineDiffuse(e, distanceSq, n, _StripLightRange, _StripLightBoost);
+                    }
+                }
+                return light * _StripLight;
+            }
+
+            float3 LaserLighting(float3 worldPos, float3 n)
+            {
+                float4 colors[6] = { _LaserL1Color, _LaserL2Color, _LaserL3Color, _LaserR1Color, _LaserR2Color, _LaserR3Color };
+                float3 light = 0;
+
+                [loop]
+                for (int l = 0; l < 6; l++)
+                {
+                    float3 color = colors[l].rgb * colors[l].a;
+                    [branch]
+                    if (max(max(color.r, color.g), color.b) > 0.001)
+                    {
+                        // Same rotation as Laser.shader
+                        float s, c;
+                        sincos(radians(LASER_OFFSET[l] + _Time.y * (l < 3 ? _LaserSpeedL : _LaserSpeedR) * 20), s, c);
+                        float3 beam = LASER_BEAM[l];
+                        beam = float3(beam.x * c + beam.z * s, beam.y, beam.z * c - beam.x * s);
+
+                        float3 toBottom = LASER_BOTTOM[l] - worldPos;
+
+                        float distanceSq = 1e6;
+                        float3 e = LineLight(toBottom, toBottom + beam, distanceSq);
+                        light += color * LineDiffuse(e, distanceSq, n, _LaserLightRange, _LaserLightBoost);
+                    }
+                }
+
+                float ceiling = smoothstep(10, 35, worldPos.y);
+                light *= lerp(1, _LaserLightCeiling, ceiling);
+                light += StripLighting(worldPos, n) * lerp(1, _StripLightCeiling, ceiling);
+                return light * _LaserLight;
+            }
+            #endif
+
             v2f vert (appdata v)
             {
                 v2f o;
@@ -117,7 +296,12 @@ Shader "Vivify/Rock"
                 float3 sun = _LightColor0.rgb * saturate(dot(n, _WorldSpaceLightPos0.xyz)) * atten;
                 float3 ambient = (ShadeSH9(float4(n, 1)) + _Ambient) * ao;
 
-                fixed4 col = fixed4(albedo * (ambient + sun), _Glow);
+                float3 light = ambient + sun;
+                #if !defined(SHADER_API_MOBILE)
+                if (_LaserLight > 0) light += LaserLighting(i.worldPos, n) * ao;
+                #endif
+
+                fixed4 col = fixed4(albedo * light, _Glow);
                 UNITY_APPLY_FOG(i.fogCoord, col);
                 return col;
             }

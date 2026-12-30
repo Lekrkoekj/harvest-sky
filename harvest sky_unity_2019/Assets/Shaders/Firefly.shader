@@ -7,16 +7,16 @@ Shader "Vivify/Firefly"
         _Glow ("Glow", Range(0, 1)) = 1
         _Core ("Core Size", Range(0.01, 1)) = 0.15
         _Falloff ("Halo Falloff", Range(1, 8)) = 3
-        _NearFade ("Near Camera Fade", Float) = 0.5
+        _NearFade ("Near Camera Fade", Float) = 1.5
     }
     SubShader
     {
-        Tags { "RenderType"="Opaque" "Queue"="AlphaTest+49" "IgnoreProjector"="True" }
+        Tags { "RenderType"="Transparent" "Queue"="Transparent" "IgnoreProjector"="True" }
 
         Pass
         {
             Blend One One
-            ZWrite On
+            ZWrite Off
             Cull Off
 
             CGPROGRAM
@@ -78,7 +78,6 @@ Shader "Vivify/Firefly"
                 float core = 1 - smoothstep(0, _Core, d);
                 float halo = pow(saturate(1 - d), _Falloff);
                 float shape = saturate(core + halo) * i.color.a * i.fade;
-                clip(shape * _Brightness - 0.02);
                 float intensity = shape * _Brightness;
 
                 fixed4 col;
