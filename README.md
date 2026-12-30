@@ -1,4 +1,4 @@
-# harvesy sky - Vivify Beat Saber Custom Map
+# harvest sky - Vivify Beat Saber Custom Map
 
 This is the repository for my custom Beat Saber map for "harvest sky" by Oklou & underscores, from her album "choke enough". This map makes use of the Chroma, Noodle Extensions, and Vivify mods to create a fully custom environment.
 
