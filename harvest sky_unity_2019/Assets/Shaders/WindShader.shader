@@ -24,10 +24,19 @@ Shader "BeatSaber/Unlit Glow Cutout Dithered Wind"
         _GustScale ("Gust Spatial Scale", Range(0.1, 10)) = 2.0
         _TipBendPower ("Tip Bend Power", Range(0.1, 8)) = 2.5 // how sharply the tip moves vs root
         _MaxStaticBend ("Static Lean Amount", Range(0, 0.2)) = 0.03 // gentle constant lean
+
+        [Header(Moonlight And Haze)]
+        _MoonLight ("Moonlight Strength", Range(0, 30)) = 0
+        _MoonColor ("Moonlight Color", Color) = (0.6, 0.78, 1, 1)
+        _MoonDirection ("Direction Towards Moon", Vector) = (0.75, 0.5, 0.25, 0)
+        _Haze ("Haze Strength", Range(0, 1)) = 0
+        _HazeColor ("Haze Color", Color) = (0.07, 0.13, 0.17, 1)
+        _HazeStart ("Haze Start Distance", Float) = 385
+        _HazeEnd ("Haze End Distance", Float) = 465
     }
     SubShader
     {
-        Tags { "RenderType"="Opaque" } // stays Opaque; we dither-discard instead of blending
+        Tags { "RenderType"="Opaque" "DisableBatching"="True" } // stays Opaque; we dither-discard instead of blending
         LOD 100
         Cull Off
 
@@ -39,6 +48,7 @@ Shader "BeatSaber/Unlit Glow Cutout Dithered Wind"
             #pragma multi_compile_instancing
 
             #include "UnityCG.cginc"
+            #include "Moonlight.cginc"
 
             struct appdata
             {
@@ -55,6 +65,8 @@ Shader "BeatSaber/Unlit Glow Cutout Dithered Wind"
                 float4 scrPos : TEXCOORD1;
                 float4 vertex : SV_POSITION;
                 half4  color  : COLOR;
+                float3 worldPos : TEXCOORD2;
+                float4 moonNormal : TEXCOORD3; // w = height in the tree, 0-1
 
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -119,6 +131,12 @@ Shader "BeatSaber/Unlit Glow Cutout Dithered Wind"
 
                 worldPos.xyz += offset;
 
+                // The leaf cards get the normal of a cone around the trunk, so each tree is lit as one solid shape
+                float3 fromTrunk = worldPos.xyz - unity_ObjectToWorld._m03_m13_m23;
+                o.moonNormal.xyz = float3(fromTrunk.x, length(fromTrunk.xz) * 0.4 + 1e-3, fromTrunk.z);
+                o.moonNormal.w = saturate(v.vertex.z / 75);
+                o.worldPos = worldPos.xyz;
+
                 // Output to clip space after animation
                 o.vertex = mul(UNITY_MATRIX_VP, worldPos);
                 o.uv = TRANSFORM_TEX(v.uv, _Tex);
@@ -145,6 +163,8 @@ Shader "BeatSaber/Unlit Glow Cutout Dithered Wind"
 
                 // Unlit glow pipeline preserved
                 col *= float4(i.color.rgb, 0.0);
+                float3 moon = Moonlight(i.worldPos, normalize(i.moonNormal.xyz)) * lerp(0.3, 1, i.moonNormal.w);
+                col.rgb = ApplyHaze(col.rgb * (1 + moon), i.worldPos);
                 col.a = _Bloom;
                 return col;
             }

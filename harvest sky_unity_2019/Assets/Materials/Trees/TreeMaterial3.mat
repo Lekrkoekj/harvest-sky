@@ -11,7 +11,7 @@ Material:
   m_Shader: {fileID: 4800000, guid: aae7d8944b73c9245b3d5cf7541e4a20, type: 3}
   m_ShaderKeywords: 
   m_LightmapFlags: 4
-  m_EnableInstancingVariants: 0
+  m_EnableInstancingVariants: 1
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap: {}
@@ -83,9 +83,13 @@ Material:
     - _GustScale: 2
     - _GustSpeed: 0
     - _GustStrength: 0.03
+    - _Haze: 0.45
+    - _HazeEnd: 465
+    - _HazeStart: 385
     - _MaxStaticBend: 0.03
     - _Metallic: 0
     - _Mode: 0
+    - _MoonLight: 12
     - _OcclusionStrength: 1
     - _Parallax: 0.02
     - _SmoothnessTextureChannel: 0
@@ -101,4 +105,7 @@ Material:
     - _Color: {r: 0.6132076, g: 0.5255719, b: 0.45990568, a: 1}
     - _ColorNight: {r: 0.1792453, g: 0.16445994, b: 0.1530349, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _HazeColor: {r: 0.06999998, g: 0.12999997, b: 0.16999996, a: 1}
+    - _MoonColor: {r: 0.6, g: 0.78, b: 1, a: 1}
+    - _MoonDirection: {r: 0.75, g: 0.5, b: 0.25, a: 0}
     - _WindDir: {r: 1, g: 0, b: 0, a: 0}

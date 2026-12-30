@@ -42,6 +42,15 @@ Shader "Vivify/Rock"
         [HDR] _Strip2Color ("Strip 2 Color", Color) = (1, 1, 1, 1)
         _Strip1Mask ("Strip 1 Mask (X = Center, Y = Size)", Vector) = (-0.15, 0.2, 0, 0)
         _Strip2Mask ("Strip 2 Mask (X = Center, Y = Size)", Vector) = (-0.15, 0.2, 0, 0)
+
+        [Header(Moonlight And Haze)]
+        _MoonLight ("Moonlight Strength", Range(0, 30)) = 0
+        _MoonColor ("Moonlight Color", Color) = (0.6, 0.78, 1, 1)
+        _MoonDirection ("Direction Towards Moon", Vector) = (0.75, 0.5, 0.25, 0)
+        _Haze ("Haze Strength", Range(0, 1)) = 0
+        _HazeColor ("Haze Color", Color) = (0.07, 0.13, 0.17, 1)
+        _HazeStart ("Haze Start Distance", Float) = 385
+        _HazeEnd ("Haze End Distance", Float) = 465
     }
     SubShader
     {
@@ -63,6 +72,7 @@ Shader "Vivify/Rock"
             #include "UnityCG.cginc"
             #include "AutoLight.cginc"
             #include "Lighting.cginc"
+            #include "Moonlight.cginc"
 
             struct appdata
             {
@@ -314,7 +324,9 @@ Shader "Vivify/Rock"
                 if (_LaserLight > 0) light += LaserLighting(i.worldPos, n) * ao;
                 #endif
 
-                fixed4 col = fixed4(albedo * light, _Glow);
+                light += Moonlight(i.worldPos, n) * ao;
+
+                fixed4 col = fixed4(ApplyHaze(albedo * light, i.worldPos), _Glow);
                 UNITY_APPLY_FOG(i.fogCoord, col);
                 return col;
             }
