@@ -66,6 +66,9 @@ Shader "Vivify/Firefly"
                 float viewDepth = -UnityObjectToViewPos(v.vertex).z;
                 o.fade = saturate((viewDepth - _NearFade) / max(_NearFade, 0.001));
 
+                // Not in the water reflection (its probe is below the water, y = -0.4): they are too small there and flicker
+                if (_WorldSpaceCameraPos.y < -0.4) o.pos = 0;
+
                 UNITY_TRANSFER_FOG(o, o.pos);
                 return o;
             }

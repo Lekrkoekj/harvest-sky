@@ -128,11 +128,21 @@ Shader "Vivify/VoronoiStrip"
                 float2 uv : TEXCOORD0;
                 UNITY_FOG_COORDS(1)
                 UNITY_VERTEX_OUTPUT_STEREO
+                #if !defined(SHADER_API_MOBILE)
+                float waterClip : SV_ClipDistance0;
+                #endif
             };
 
             float4 _Color;
             float _Intensity;
             float _Glow;
+
+            // Hides everything below the water for the mirrored water probe, which looks up from under it
+            float WaterClip(float3 worldPos)
+            {
+                const float waterLevel = -0.4;
+                return _WorldSpaceCameraPos.y < waterLevel ? worldPos.y - waterLevel : 1;
+            }
 
             v2f vert (appdata v)
             {
@@ -143,6 +153,9 @@ Shader "Vivify/VoronoiStrip"
 
                 o.pos = UnityObjectToClipPos(v.vertex);
                 o.uv = v.uv;
+                #if !defined(SHADER_API_MOBILE)
+                o.waterClip = WaterClip(mul(unity_ObjectToWorld, v.vertex).xyz);
+                #endif
                 UNITY_TRANSFER_FOG(o, o.pos);
                 return o;
             }

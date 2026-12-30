@@ -135,6 +135,17 @@ async function doMap(file: rm.DIFFICULTY_NAME, chromaOnly: boolean = false) {
 
         environment = prefabs.environment.instantiate(map, 0);
         prefabs.skybox.instantiate(map, 0);
+
+        // Reflection probe for the WaterMirror material: the player's head, mirrored below the water (y = -0.4)
+        prefabs.watermirrorprobe.instantiate(map, { beat: 0, track: 'waterMirrorProbe' });
+        rm.animateTrack(map, {
+            track: 'waterMirrorProbe',
+            duration: 99999,
+            animation: {
+                position: ['baseHeadPosition', [1, -1, 1, 'opMul'], [0, -0.8, 0, 'opAdd']]
+            }
+        });
+
         prefabs.stars.instantiate(map, 0);
         prefabs.laserl1.instantiate(map, 0);
         prefabs.laserl2.instantiate(map, 0);

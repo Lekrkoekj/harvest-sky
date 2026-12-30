@@ -84,6 +84,9 @@ Shader "Vivify/Rock"
                 SHADOW_COORDS(5)
                 UNITY_FOG_COORDS(6)
                 UNITY_VERTEX_OUTPUT_STEREO
+                #if !defined(SHADER_API_MOBILE)
+                float waterClip : SV_ClipDistance0;
+                #endif
             };
 
             float4 _Color;
@@ -255,6 +258,13 @@ Shader "Vivify/Rock"
             }
             #endif
 
+            // Hides everything below the water for the mirrored water probe, which looks up from under it
+            float WaterClip(float3 worldPos)
+            {
+                const float waterLevel = -0.4;
+                return _WorldSpaceCameraPos.y < waterLevel ? worldPos.y - waterLevel : 1;
+            }
+
             v2f vert (appdata v)
             {
                 v2f o;
@@ -265,6 +275,9 @@ Shader "Vivify/Rock"
                 o.pos = UnityObjectToClipPos(v.vertex);
                 o.uv = TRANSFORM_TEX(v.uv, _Tex);
                 o.worldPos = mul(unity_ObjectToWorld, v.vertex).xyz;
+                #if !defined(SHADER_API_MOBILE)
+                o.waterClip = WaterClip(o.worldPos);
+                #endif
 
                 float3 n = UnityObjectToWorldNormal(v.normal);
                 float3 t = UnityObjectToWorldDir(v.tangent.xyz);

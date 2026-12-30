@@ -144,13 +144,19 @@ namespace VivifyTemplate.Exporter.Scripts.Editor.Build
 		{
 			BuildTarget buildTarget = buildVersionBuildInfo.IsAndroid ? BuildTarget.Android : EditorUserBuildSettings.activeBuildTarget;
 
-			AssetBundleBuild[] builds = {
-				new AssetBundleBuild
-				{
-					assetBundleName = buildSettings.ProjectBundle,
-					assetNames = assetPaths
-				}
+			AssetBundleBuild build = new AssetBundleBuild
+			{
+				assetBundleName = buildSettings.ProjectBundle,
+				assetNames = assetPaths
 			};
+
+			if (buildVersionBuildInfo.IsAndroid)
+			{
+				build.assetNames = assetPaths.Select(GetQuestAssetPath).ToArray();
+				build.addressableNames = assetPaths.Select(path => path.ToLowerInvariant()).ToArray();
+			}
+
+			AssetBundleBuild[] builds = { build };
 
 			AssetBundleManifest manifest = BuildPipeline.BuildAssetBundles(tempDirectory, builds, buildOptions, buildTarget);
 			if (!manifest)
@@ -159,6 +165,14 @@ namespace VivifyTemplate.Exporter.Scripts.Editor.Build
 			}
 
 			return buildTarget;
+		}
+
+		// If a "Quest" folder next to the asset has a file with the same name, the Quest bundle uses that one instead.
+		// It keeps the original name in the bundle, so the map script works the same on both platforms.
+		private static string GetQuestAssetPath(string assetPath)
+		{
+			string questPath = Path.GetDirectoryName(assetPath)?.Replace('\\', '/') + "/Quest/" + Path.GetFileName(assetPath);
+			return File.Exists(questPath) ? questPath : assetPath;
 		}
 
 		private static BuildAssetBundleOptions AdjustBuildOptionsForBuild(BuildAssetBundleOptions buildOptions,

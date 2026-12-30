@@ -28,6 +28,7 @@ Shader "Vivify/Mist"
 
         [Header(Quality)]
         _Steps ("Steps (PC)", Range(4, 32)) = 12
+        [Toggle] _HideOnQuest ("Hide On Quest", Float) = 0
 
         [Header(Camera inside the cube needs Front and Always)]
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
@@ -209,6 +210,7 @@ Shader "Vivify/Mist"
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
                 float2 uv = i.screenPos.xy / i.screenPos.w;
                 float depth = LinearEyeDepth(UNITY_SAMPLE_SCREENSPACE_TEXTURE(_CameraDepthTexture, uv).r);
+                if (_WorldSpaceCameraPos.y < _WaterHeight) depth = 1e6; // The mirrored water probe has no depth texture of its own
                 return March(i, depth, (int)_Steps);
             }
             ENDCG
@@ -228,10 +230,19 @@ Shader "Vivify/Mist"
             Cull [_Cull]
 
             CGPROGRAM
-            #pragma vertex vert
+            #pragma vertex vertQuest
             #pragma fragment frag
             #pragma target 3.5
             #pragma multi_compile_instancing
+
+            float _HideOnQuest;
+
+            v2f vertQuest(appdata v)
+            {
+                v2f o = vert(v);
+                if (_HideOnQuest > 0.5) o.pos = 0; // No pixels get drawn, so hidden mist costs almost nothing
+                return o;
+            }
 
             float4 frag(v2f i) : SV_Target
             {

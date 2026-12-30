@@ -68,6 +68,7 @@ Material:
     - _GlossMapScale: 1
     - _Glossiness: 0.5
     - _GlossyReflections: 1
+    - _HideOnQuest: 1
     - _MaxOpacity: 0.2
     - _Metallic: 0
     - _MistHeight: 12.07
